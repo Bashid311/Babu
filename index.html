@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্মার্ট কন্ট্রোল সেলস ড্যাশবোর্ড (Next Target Added)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            padding: 25px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Modern Gradient Header */
+        header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.2);
+        }
+
+        header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        /* Interactive Custom Route Map Panel inside Shop Column */
+        .route-map-box {
+            background: #0f766e;
+            padding: 18px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: left;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .route-map-box strong {
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .route-path {
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fcd34d;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 12px 15px;
+            border-radius: 8px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Menu & Control Bar */
+        .control-flex-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .master-control-bar {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border-left: 5px solid #7c3aed;
+            flex-grow: 1;
+        }
+
+        .master-toggle-label {
+            font-size: 14px;
+            color: #374151;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .master-toggle-label input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #7c3aed;
+        }
+
+        /* Open/Toggle Form Button */
+        .open-form-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .open-form-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Global Logic for Hiding All Actions (Read-Only Mode) */
+        body.all-actions-hidden .item-actions,
+        body.all-actions-hidden .map-action-btn,
+        body.all-actions-hidden #addShopToggleBtn,
+        body.all-actions-hidden #toggleFormBtn,
+        body.all-actions-hidden .perf-action-btn,
+        body.all-actions-hidden .action-col {
+            display: none !important;
+        }
+
+        /* Dynamic Column Visibility Control Styling */
+        .column-toggle-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .column-toggle-box strong {
+            color: #334155;
+            font-size: 13px;
+            margin-right: 5px;
+        }
+
+        .column-toggle-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            user-select: none;
+            background: #ffffff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            color: #475569;
+            transition: all 0.2s ease;
+        }
+
+        .column-toggle-label:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .column-toggle-label input[type="checkbox"] {
+            accent-color: #0d9488;
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        /* Dynamic CSS Classes for Hiding Table Columns */
+        .hide-col-shop-name .col-shop-name,
+        .hide-col-shop-address .col-shop-address,
+        .hide-col-shop-mobile .col-shop-mobile,
+        .hide-col-shop-sales .col-shop-sales,
+        .hide-col-shop-target .col-shop-target,
+        .hide-col-shop-action .col-shop-action,
+        .hide-col-m-sl .col-m-sl,
+        .hide-col-m-officer .col-m-officer,
+        .hide-col-m-route .col-m-route,
+        .hide-col-m-shop .col-m-shop,
+        .hide-col-m-address .col-m-address,
+        .hide-col-m-mobile .col-m-mobile,
+        .hide-col-m-sales .col-m-sales,
+        .hide-col-m-target .col-m-target {
+            display: none !important;
+        }
+
+        /* Dynamic Read-Only Display Logic for Target Inputs */
+        body.all-actions-hidden .perf-editable { display: none !important; }
+        body.all-actions-hidden .perf-readonly { display: inline-block !important; }
+        body:not(.all-actions-hidden) .perf-editable { display: inline-block !important; }
+        body:not(.all-actions-hidden) .perf-readonly { display: none !important; }
+
+        /* --- STEPPED STATES & BACKDROP OVERLAY --- */
+        #sidebarBackdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        body.state-route-selected #sidebarBackdrop {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --- DYNAMIC FULL-SCREEN TRANSITIONS --- */
+        body.state-initial .panel-route,
+        body.state-initial .panel-shop,
+        body.state-initial .panel-performance,
+        body.state-initial .panel-officer-shops {
+            display: none !important;
+        }
+        body.state-initial .dashboard-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0px;
+        }
+        body.state-initial .panel-officer {
+            animation: slideInFromLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        body.state-officer-selected header,
+        body.state-officer-selected .control-flex-bar,
+        body.state-officer-selected .panel-officer,
+        body.state-officer-selected .panel-shop,
+        body.state-officer-selected .panel-performance,
+        body.state-officer-selected .panel-officer-shops {
+            display: none !important;
+        }
+        body.state-officer-selected .panel-route {
+            display: block !important;
+            width: 100% !important;
+            animation: slideInFromRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        body.state-officer-selected .dashboard-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0px;
+        }
+        body.state-officer-selected #backToOfficersBtn {
+            display: inline-block !important;
+        }
+
+        body.state-route-selected header,
+        body.state-route-selected .control-flex-bar,
+        body.state-route-selected .panel-officer,
+        body.state-route-selected .panel-performance,
+        body.state-route-selected .panel-officer-shops {
+            display: none !important;
+        }
+        body.state-route-selected .panel-route {
+            display: block !important;
+            width: 100% !important;
+            filter: blur(5px);
+            pointer-events: none;
+        }
+        body.state-route-selected .dashboard-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0px;
+        }
+        body.state-route-selected #backToListsBtn,
+        body.state-route-selected #addShopToggleBtn,
+        body.state-route-selected .download-group-btns {
+            display: inline-flex !important;
+        }
+
+        body.state-performance-selected header,
+        body.state-performance-selected .control-flex-bar,
+        body.state-performance-selected .panel-officer,
+        body.state-performance-selected .panel-route,
+        body.state-performance-selected .panel-shop,
+        body.state-performance-selected .panel-officer-shops {
+            display: none !important;
+        }
+        body.state-performance-selected .panel-performance {
+            display: block !important;
+            width: 100% !important;
+            animation: slideInFromRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        body.state-performance-selected .dashboard-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0px;
+        }
+
+        body.state-officer-shops-selected header,
+        body.state-officer-shops-selected .control-flex-bar,
+        body.state-officer-shops-selected .panel-officer,
+        body.state-officer-shops-selected .panel-route,
+        body.state-officer-shops-selected .panel-shop,
+        body.state-officer-shops-selected .panel-performance {
+            display: none !important;
+        }
+        body.state-officer-shops-selected .panel-officer-shops {
+            display: block !important;
+            width: 100% !important;
+            animation: slideInFromRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        body.state-officer-shops-selected .dashboard-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0px;
+        }
+
+        @keyframes slideInFromRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInFromLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        #officersList.hidden {
+            display: none !important;
+        }
+
+        /* Forms Styling */
+        .entry-form-section {
+            display: none; 
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 5px solid #10b981;
+            transition: border-color 0.3s;
+        }
+        
+        .entry-form-section.edit-mode-active {
+            border-top-color: #3b82f6;
+        }
+
+        .entry-form-section h3, .entry-form-section h4 {
+            margin-bottom: 20px;
+            color: #10b981;
+            font-size: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn.update-style {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .cancel-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        /* Dashboard Columns */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0px;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            min-height: 400px;
+            transition: filter 0.3s ease;
+        }
+
+        .panel h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .panel-officer h3 { color: #4f46e5; border-bottom-color: #e0e7ff; }
+        .panel-route h3 { color: #d97706; border-bottom-color: #fef3c7; }
+        .panel-shop h3 { color: #0d9488; border-bottom-color: #ccfbf1; }
+        .panel-performance h3 { color: #7c3aed; border-bottom-color: #ede9fe; }
+        .panel-officer-shops h3 { color: #0284c7; border-bottom-color: #e0f2fe; }
+
+        .list-item {
+            padding: 12px 14px;
+            background: #f9fafb;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #f3f4f6;
+        }
+
+        .list-item:hover {
+            background: #f3f4f6;
+            transform: translateX(4px);
+        }
+
+        .panel-officer .list-item {
+            background: #f5f3ff;
+            border: 1px solid #ddd6fe;
+            border-left: 5px solid #6366f1;
+            color: #4338ca;
+            transition: all 0.25s ease;
+        }
+
+        .panel-officer .list-item:hover {
+            background: #ede9fe;
+            transform: translateX(6px);
+        }
+
+        .panel-officer .list-item.active {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .panel-route .list-item {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 5px solid #f59e0b;
+            color: #b45309;
+            transition: all 0.25s ease;
+        }
+
+        .panel-route .list-item.active {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .item-text-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-grow: 1;
+            flex-wrap: wrap;
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .text-action-btn {
+            background: rgba(0,0,0,0.05);
+            border: none;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        .btn-edt { color: #2563eb; }
+        .btn-del { color: #dc2626; }
+        
+        .list-item.active .text-action-btn { background: rgba(255,255,255,0.2); }
+
+        /* --- SLIDING SIDEBAR (PANEL 3) --- */
+        .panel-shop {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 880px; 
+            max-width: 95%;
+            height: 100vh;
+            background: white;
+            z-index: 1001;
+            box-shadow: -10px 0 35px rgba(0,0,0,0.15);
+            padding: 30px;
+            overflow-y: auto;
+            border-left: 6px solid #0d9488;
+            border-radius: 20px 0 0 20px;
+            transform: translateX(100%);
+            visibility: hidden;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+        }
+
+        body.state-route-selected .panel-shop {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        @media (max-width: 768px) {
+            .panel-shop {
+                width: 100%;
+                max-width: 100%;
+                border-radius: 0;
+                border-left: none;
+                border-top: 6px solid #0d9488;
+            }
+        }
+
+        #shopsDisplay, #performanceTableContainer, #officerShopsTableContainer {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .shop-table {
+            width: 100%;
+            min-width: 650px; 
+            border-collapse: separate;
+            border-spacing: 0 6px;
+        }
+
+        #officerShopsTableContainer .shop-table {
+            min-width: 900px;
+        }
+
+        .shop-table th {
+            background-color: #f0fdfa;
+            color: #0d9488;
+            font-weight: 600;
+            padding: 10px 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .shop-table td {
+            padding: 10px 12px;
+            background-color: #f9fafb;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .sales-badge {
+            background-color: #ecfdf5;
+            color: #065f46;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            border: 1px solid #a7f3d0;
+            display: inline-block;
+            font-size: 13px;
+        }
+
+        .action-edit-btn { background-color: #3b82f6; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        .action-delete-btn { background-color: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-left: 4px; }
+
+        .counter-badge {
+            background: rgba(0,0,0,0.06);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        
+        .list-item.active .counter-badge { background: rgba(255,255,255,0.25); }
+        .panel-officer .list-item .counter-badge { background: #ede9fe; color: #4338ca; font-weight: 600; }
+        .panel-route .list-item .counter-badge { background: #fef3c7; color: #b45309; font-weight: 600; }
+
+        .empty-message { color: #9ca3af; text-align: center; padding: 40px 10px; font-style: italic; }
+        .loading { color: #4f46e5; text-align: center; font-weight: bold; padding: 40px; }
+    </style>
+    <!-- 📸 HTML2CANVAS Library Integration -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- 📊 SheetJS (XLSX) Library Integration -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- 📄 jsPDF Library Integration -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="state-initial all-actions-hidden">
+
+<div id="sidebarBackdrop" onclick="window.closeSidebar()"></div>
+
+<div class="container">
+    <header>
+        <h2>ফিল্ড অপারেশনস ও রুট সেলস ড্যাশবোর্ড</h2>
+        <p>Central Control Panel: Target Distribution & Central Database Configuration</p>
+    </header>
+
+    <!-- Control Bar -->
+    <div class="control-flex-bar">
+        <div class="master-control-bar">
+            <label class="master-toggle-label">
+                <input type="checkbox" id="globalActionToggle" checked> ড্যাশবোর্ডের সকল অ্যাকশন বাটন একসাথে লুকান (Read-Only Mode)
+            </label>
+        </div>
+        <button id="toggleFormBtn" class="open-form-btn">নতুন অফিসার / রুট যোগ করুন</button>
+    </div>
+
+    <!-- ENTRY FORM -->
+    <div class="entry-form-section" id="formSection">
+        <h3 id="formTitle">স্মার্ট ডেটা এন্ট্রি ফর্ম</h3>
+        <form id="salesForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="officerSelect">ফিল্ড অফিসার সিলেক্ট করুন</label>
+                    <select id="officerSelect">
+                        <option value="">-- বিদ্যমান অফিসার সিলেক্ট করুন --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newOfficerName">অথবা নতুন/সংশোধিত অফিসারের নাম</label>
+                    <input type="text" id="newOfficerName" placeholder="নাম লিখুন">
+                </div>
+                <div class="form-group">
+                    <label for="routeSelect">রুট সিলেক্ট করুন</label>
+                    <select id="routeSelect">
+                        <option value="">-- প্রথমে অফিসার সিলেক্ট করুন --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newRouteName">অথবা নতুন/সংশোধিত রুটের নাম</label>
+                    <input type="text" id="newRouteName" placeholder="রুট লিখুন">
+                </div>
+            </div>
+
+            <div id="routeMapFormGroup" class="form-grid" style="margin-top: 15px; border-top: 1px dashed #e5e7eb; padding-top: 15px;">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="routeMapInput">রুট ম্যাপ / বাজারের ক্রম (নিজে লিখুন)</label>
+                    <input type="text" id="routeMapInput" placeholder="উদা: গাবতলী - সাভার - নবীনগর">
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" id="cancelEditBtn">বাতিল করুন</button>
+                <button type="submit" class="submit-btn" id="submitBtn">তথ্য সংরক্ষণ করুন</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+        <!-- Panel 1: Officer -->
+        <div class="panel panel-officer">
+            <h3 style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px;">
+                <span>১. ফিল্ড অফিসারগণ</span>
+                <button id="toggleOfficersBtn" class="text-action-btn" style="background: #4f46e5; color: white; width: 100%;">অফিসার তালিকা দেখান</button>
+                <button id="togglePerformanceBtn" class="text-action-btn" style="background: #7c3aed; color: white; width: 100%;">ফিল্ড অফিসারের পারফরম্যান্স ও টার্গেট</button>
+                <button id="toggleOfficerShopsBtn" class="text-action-btn" style="background: #0284c7; color: white; width: 100%;">ফিল্ড অফিসার অনুযায়ী সকল দোকানের তালিকা</button>
+            </h3>
+            <div id="officersList" class="hidden"><p class="loading">ফায়ারবেস থেকে ডেটা লোড হচ্ছে...</p></div>
+        </div>
+
+        <!-- Panel 2: Route -->
+        <div class="panel panel-route">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #fef3c7; padding-bottom: 10px; margin-bottom: 20px;">
+                <h3 style="border-bottom: none; margin-bottom: 0; padding-bottom: 0; color: #d97706;">২. রুটের তালিকা</h3>
+                <button id="backToOfficersBtn" class="text-action-btn" style="display: none; background: #d97706; color: white; font-weight: bold;" onclick="window.backToOfficersList()">অফিসার তালিকায় ফিরুন</button>
+            </div>
+            <div id="routesList"><p class="empty-message">প্রথমে একজন অফিসার সিলেক্ট করুন</p></div>
+        </div>
+
+        <!-- Panel 3: Shop Drawer -->
+        <div class="panel panel-shop">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccfbf1; padding-bottom: 10px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                <h3 id="shopPanelTitle" style="color: #0d9488; border-bottom: none; margin-bottom: 0; padding-bottom: 0;">৩. দোকানের বিস্তারিত তথ্য</h3>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <div class="download-group-btns" style="display: none; gap: 6px;">
+                        <button class="text-action-btn" style="background: #0d9488; color: white; font-weight: bold;" onclick="window.downloadTableAsImage('shopsTableCaptureWrapper', 'দোকানের_বিস্তারিত_তালিকা')">📸 ছবি</button>
+                        <button class="text-action-btn" style="background: #10b981; color: white; font-weight: bold;" onclick="window.downloadTableAsExcel('shopsTableContainer', 'দোকানের_তালিকা')">📊 Excel</button>
+                        <button class="text-action-btn" style="background: #ef4444; color: white; font-weight: bold;" onclick="window.downloadTableAsPDF('shopsTableContainer', 'দোকানের_তালিকা')">📄 PDF</button>
+                    </div>
+                    <button id="addShopToggleBtn" class="text-action-btn" style="display: none; background: #10b981; color: white; font-weight: bold;" onclick="window.toggleShopFormCard()">দোকান যোগ করুন</button>
+                    <button id="backToListsBtn" class="text-action-btn" style="display: none; background: #3b82f6; color: white; font-weight: bold;" onclick="window.closeSidebar()">তালিকায় ফিরে যান</button>
+                </div>
+            </div>
+
+            <div id="shopsTableCaptureWrapper" style="background: white; padding: 15px; border-radius: 8px;">
+                <div id="shopRouteMapContainer" class="route-map-box" style="display: none; margin-bottom: 25px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <strong>রুট ম্যাপ (বাজারের ক্রম):</strong>
+                        <button class="text-action-btn map-action-btn" style="background: rgba(255,255,255,0.25); color: white;" onclick="window.editRouteMapDirectly()">ম্যাপ এডিট করুন</button>
+                    </div>
+                    <div id="shopRouteMapPath" class="route-path"></div>
+                </div>
+
+                <div id="shopColumnToggleBox" class="column-toggle-box perf-action-btn" style="display: none;">
+                    <strong>কলাম প্রদর্শন কন্ট্রোল:</strong>
+                    <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="shopsTableContainer" data-col="col-shop-name" checked> দোকানের নাম</label>
+                    <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="shopsTableContainer" data-col="col-shop-address" checked> ঠিকানা</label>
+                    <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="shopsTableContainer" data-col="col-shop-mobile" checked> মোবাইল</label>
+                    <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="shopsTableContainer" data-col="col-shop-sales" checked> গড় সেলস</label>
+                    <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="shopsTableContainer" data-col="col-shop-target" checked> নেক্সট টার্গেট</label>
+                    <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="shopsTableContainer" data-col="col-shop-action" checked> অ্যাকশন</label>
+                </div>
+
+                <div id="shopsDisplay"><p class="empty-message">প্রথমে একটি রুট সিলেক্ট করুন</p></div>
+            </div>
+            
+            <div id="shopFormCard" class="entry-form-section" style="display: none; border-top: 5px solid #0d9488; margin-top: 30px; padding: 20px; background: #f0fdfa;">
+                <h4 id="shopFormTitle" style="color: #0d9488;">নতুন দোকান যোগ করুন</h4>
+                <form id="shopForm">
+                    <div class="form-grid">
+                        <div class="form-group"><label for="shopName">দোকানের নাম</label><input type="text" id="shopName" placeholder="উদা: সততা স্টোর" required></div>
+                        <div class="form-group"><label for="shopAddress">ঠিকানা</label><input type="text" id="shopAddress" placeholder="ঠিকানা"></div>
+                        <div class="form-group"><label for="shopMobile">মোবাইল নম্বর</label><input type="text" id="shopMobile" placeholder="017XXXXXXXX"></div>
+                        <div class="form-group"><label for="avgSales">গড় সেলস (টাকা)</label><input type="number" id="avgSales" placeholder="সেলস"></div>
+                        <div class="form-group"><label for="nextTarget">নেক্সট টার্গেট (টাকা)</label><input type="number" id="nextTarget" placeholder="টার্গেট"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" id="cancelShopBtn" style="background: #6b7280;">বাতিল করুন</button>
+                        <button type="submit" class="submit-btn" id="submitShopBtn" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);">দোকান সংরক্ষণ করুন</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Panel 4: Performance -->
+        <div class="panel panel-performance" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ede9fe; padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h3 style="border-bottom: none; margin-bottom: 0; padding-bottom: 0; color: #7c3aed;">টার্গেট এন্ট্রি ও কাস্টম কলাম ম্যানেজমেন্ট প্যানেল</h3>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <button class="text-action-btn" style="background: #059669; color: white; font-weight: bold;" onclick="window.downloadTableAsImage('performanceCaptureWrapper', 'ফিল্ড_অফিসার_টার্গেট_রিপোর্ট')">📸 ছবি</button>
+                    <button class="text-action-btn" style="background: #10b981; color: white; font-weight: bold;" onclick="window.downloadTableAsExcel('performanceTableContainer', 'টার্গেট_রিপোর্ট')">📊 Excel</button>
+                    <button class="text-action-btn" style="background: #ef4444; color: white; font-weight: bold;" onclick="window.downloadTableAsPDF('performanceTableContainer', 'টার্গেট_রিপোর্ট')">📄 PDF</button>
+                    <button id="backFromPerfBtn" class="text-action-btn" style="background: #7c3aed; color: white; font-weight: bold;" onclick="window.backToOfficersList()">অফিসার তালিকায় ফিরুন</button>
+                </div>
+            </div>
+            
+            <div class="master-control-bar perf-action-btn" style="margin-bottom: 20px; border-left: 5px solid #7c3aed; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 15px;">
+                <label style="font-weight: 600; font-size: 14px; color: #4b5563;">নতুন কোনো টার্গেট/রিপোর্ট কলাম বাড়াতে চান?</label>
+                <input type="text" id="newPerfColumnInput" placeholder="কলামের নাম লিখুন (উদা: কালেকশন টার্গেট)">
+                <button id="addPerfColumnBtn" class="submit-btn" style="background: #7c3aed; box-shadow: none; padding: 10px 20px;">নতুন কলাম যোগ করুন</button>
+            </div>
+
+            <div id="performanceCaptureWrapper" style="background: white; padding: 15px; border-radius: 10px;">
+                <div id="performanceTableContainer"></div>
+            </div>
+
+            <div class="form-actions perf-action-btn" style="margin-top: 20px;">
+                <button id="savePerfDataBtn" class="submit-btn" style="background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); padding: 12px 30px;">সকল অফিসারের টার্গেট ডেটা সংরক্ষণ করুন</button>
+            </div>
+        </div>
+
+        <!-- Panel 5: Officer-wise All Shops -->
+        <div class="panel panel-officer-shops" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e0f2fe; padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h3 style="border-bottom: none; margin-bottom: 0; padding-bottom: 0; color: #0284c7;">ফিল্ড অফিসার ওয়াইজ সকল রুটের সব দোকানের মাস্টার তালিকা</h3>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <button class="text-action-btn" style="background: #0284c7; color: white; font-weight: bold;" onclick="window.downloadTableAsImage('officerShopsCaptureWrapper', 'অফিসার_ওয়াইজ_সকল_দোকানের_তালিকা')">📸 ছবি</button>
+                    <button class="text-action-btn" style="background: #10b981; color: white; font-weight: bold;" onclick="window.downloadTableAsExcel('officerShopsTableContainer', 'মাস্টার_দোকান_তালিকা')">📊 Excel</button>
+                    <button class="text-action-btn" style="background: #ef4444; color: white; font-weight: bold;" onclick="window.downloadTableAsPDF('officerShopsTableContainer', 'মাস্টার_দোকান_তালিকা')">📄 PDF</button>
+                    <button class="text-action-btn" style="background: #4f46e5; color: white; font-weight: bold;" onclick="window.backToOfficersList()">অফিসার তালিকায় ফিরুন</button>
+                </div>
+            </div>
+
+            <div class="master-control-bar" style="margin-bottom: 15px; border-left: 5px solid #0284c7; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 15px;">
+                <label style="font-weight: 600; font-size: 14px; color: #374151;">ফিল্ড অফিসার অনুযায়ী ফিল্টার করুন:</label>
+                <select id="officerFilterSelect" style="padding: 8px 14px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; outline: none; background: white; font-weight: bold; color: #0284c7;">
+                    <option value="ALL">-- সকল অফিসারের দোকান একসাথে দেখুন --</option>
+                </select>
+                <span style="font-size: 12px; color: #6b7280; margin-left: auto;">(ডানে স্ক্রল করে পুরো টেবিল দেখুন ➔)</span>
+            </div>
+
+            <div id="masterColumnToggleBox" class="column-toggle-box perf-action-btn">
+                <strong>কলাম প্রদর্শন কন্ট্রোল:</strong>
+                <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="officerShopsTableContainer" data-col="col-m-sl" checked> ক্রমিক</label>
+                <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="officerShopsTableContainer" data-col="col-m-officer" checked> ফিল্ড অফিসার</label>
+                <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="officerShopsTableContainer" data-col="col-m-route" checked> রুটের নাম</label>
+                <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="officerShopsTableContainer" data-col="col-m-shop" checked> দোকানের নাম</label>
+                <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="officerShopsTableContainer" data-col="col-m-address" checked> ঠিকানা</label>
+                <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="officerShopsTableContainer" data-col="col-m-mobile" checked> মোবাইল</label>
+                <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="officerShopsTableContainer" data-col="col-m-sales" checked> গড় সেলস</label>
+                <label class="column-toggle-label"><input type="checkbox" class="col-toggle-cb" data-table="officerShopsTableContainer" data-col="col-m-target" checked> নেক্সট টার্গেট</label>
+            </div>
+
+            <div id="officerShopsCaptureWrapper" style="background: white; padding: 15px; border-radius: 10px;">
+                <div id="officerShopsTableContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAyRG-61REewAFzN1dQdiYpU39TCoHthTM",
+      authDomain: "ssg-2026.firebaseapp.com",
+      databaseURL: "https://ssg-2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ssg-2026",
+      storageBucket: "ssg-2026.firebasestorage.app",
+      messagingSenderId: "283672734457",
+      appId: "1:283672734457:web:ca218c86d4bdf77fa51028",
+      measurementId: "G-HYBT08GYB6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let dashboardData = {};
+    let selectedOfficer = null;
+    let selectedRoute = null;
+
+    let editingType = "shop"; 
+    let editingShopIndex = null;
+    let editingOfficer = null;
+    let editingRoute = null;
+
+    const columnState = { shopsTableContainer: {}, officerShopsTableContainer: {} };
+
+    const formSection = document.getElementById('formSection');
+    const toggleFormBtn = document.getElementById('toggleFormBtn');
+    const toggleOfficersBtn = document.getElementById('toggleOfficersBtn');
+    const togglePerformanceBtn = document.getElementById('togglePerformanceBtn');
+    const toggleOfficerShopsBtn = document.getElementById('toggleOfficerShopsBtn');
+    const officersList = document.getElementById('officersList');
+    const shopFormCard = document.getElementById('shopFormCard');
+
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.classList.contains('col-toggle-cb')) {
+            const tableId = e.target.getAttribute('data-table');
+            const colClass = e.target.getAttribute('data-col');
+            const isChecked = e.target.checked;
+            
+            if (!columnState[tableId]) columnState[tableId] = {};
+            columnState[tableId][colClass] = !isChecked; 
+
+            const container = document.getElementById(tableId);
+            if (container) {
+                if (!isChecked) {
+                    container.classList.add('hide-' + colClass);
+                } else {
+                    container.classList.remove('hide-' + colClass);
+                }
+            }
+        }
+    });
+
+    function getHiddenColClasses(tableId) {
+        if (!columnState[tableId]) return '';
+        return Object.keys(columnState[tableId])
+            .filter(col => columnState[tableId][col] === true)
+            .map(col => 'hide-' + col)
+            .join(' ');
+    }
+
+    /* 📸 Table to Image Download (Expanded Width for Full Table Capture) */
+    window.downloadTableAsImage = function(wrapperId, imgFileName) {
+        const originalArea = document.getElementById(wrapperId);
+        if (!originalArea) return;
+
+        if(wrapperId === 'performanceCaptureWrapper') saveCurrentPerfInputsInMemory();
+
+        const clone = originalArea.cloneNode(true);
+        const unwantedElements = clone.querySelectorAll('.perf-action-btn, .column-toggle-box, .action-edit-btn, .action-delete-btn, .map-action-btn, .route-map-box, button');
+        unwantedElements.forEach(el => el.remove());
+
+        const editableInputs = clone.querySelectorAll('.perf-editable');
+        editableInputs.forEach(input => {
+            const spanText = document.createElement('span');
+            spanText.innerText = input.value || '-';
+            spanText.style.fontWeight = '700';
+            spanText.style.color = '#111827';
+            input.parentNode.replaceChild(spanText, input);
+        });
+
+        const hiddenReadOnlies = clone.querySelectorAll('.perf-readonly');
+        hiddenReadOnlies.forEach(el => el.remove());
+
+        clone.style.webkitFontSmoothing = "subpixel-antialiased";
+        clone.style.mozOsxFontSmoothing = "auto";
+        
+        const allTextElements = clone.querySelectorAll('td, th, span, strong');
+        allTextElements.forEach(el => {
+            if (!el.classList.contains('sales-badge')) el.style.color = '#111827'; 
+            el.style.fontWeight = '700'; 
+            el.style.letterSpacing = '0.3px';
+        });
+
+        clone.style.position = 'fixed';
+        clone.style.top = '0';
+        clone.style.left = '0';
+        // Increased widths to prevent clipping of the rightmost Target column
+        clone.style.width = wrapperId === 'performanceCaptureWrapper' ? '950px' : (wrapperId === 'officerShopsCaptureWrapper' ? '1250px' : '1100px'); 
+        clone.style.height = 'auto';
+        clone.style.zIndex = '-9999';
+        clone.style.transform = 'none';
+        
+        const nestedContainers = clone.querySelectorAll('#shopsDisplay, #performanceTableContainer, #officerShopsTableContainer');
+        nestedContainers.forEach(container => {
+            container.style.overflowX = 'visible';
+            container.style.border = 'none';
+            container.style.marginTop = '0';
+        });
+
+        document.body.appendChild(clone);
+
+        html2canvas(clone, {
+            backgroundColor: "#ffffff",
+            scale: 3, 
+            logging: false,
+            useCORS: true,
+            windowWidth: wrapperId === 'officerShopsCaptureWrapper' ? 1300 : (wrapperId === 'performanceCaptureWrapper' ? 1000 : 1150),
+            windowHeight: clone.offsetHeight + 40
+        }).then(canvas => {
+            const anchor = document.createElement('a');
+            anchor.download = imgFileName + '_' + new Date().toISOString().slice(0,10) + '.png';
+            anchor.href = canvas.toDataURL('image/png');
+            anchor.click();
+        }).catch(err => {
+            alert('টেবিলের ছবি তৈরিতে কারিগরি সমস্যা হয়েছে!');
+            console.error(err);
+        }).finally(() => {
+            document.body.removeChild(clone);
+            if(wrapperId === 'performanceCaptureWrapper') renderPerformance();
+        });
+    };
+
+    /* 📊 Table to Excel (.xlsx) Download */
+    window.downloadTableAsExcel = function(containerId, fileNamePrefix) {
+        if(containerId === 'performanceTableContainer') saveCurrentPerfInputsInMemory();
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const table = container.querySelector('table');
+        if (!table) { alert('ডাউনলোড করার মতো কোনো টেবিল ডাটা পাওয়া যায়নি!'); return; }
+
+        const wb = XLSX.utils.table_to_book(table, { raw: true });
+        XLSX.writeFile(wb, fileNamePrefix + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
+    };
+
+    /* 📄 Table to PDF Download with Smart Row-Boundary Slicing */
+    window.downloadTableAsPDF = function(containerId, fileNamePrefix) {
+        if(containerId === 'performanceTableContainer') saveCurrentPerfInputsInMemory();
+        
+        let wrapperId = 'shopsTableCaptureWrapper';
+        if (containerId === 'performanceTableContainer') wrapperId = 'performanceCaptureWrapper';
+        else if (containerId === 'officerShopsTableContainer') wrapperId = 'officerShopsCaptureWrapper';
+        
+        const targetArea = document.getElementById(wrapperId);
+        if (!targetArea) return;
+
+        const clone = targetArea.cloneNode(true);
+        const unwantedElements = clone.querySelectorAll('.perf-action-btn, .column-toggle-box, .action-edit-btn, .action-delete-btn, .map-action-btn, .route-map-box, button');
+        unwantedElements.forEach(el => el.remove());
+
+        const editableInputs = clone.querySelectorAll('.perf-editable');
+        editableInputs.forEach(input => {
+            const spanText = document.createElement('span');
+            spanText.innerText = input.value || '-';
+            spanText.style.fontWeight = '700';
+            spanText.style.color = '#111827';
+            input.parentNode.replaceChild(spanText, input);
+        });
+
+        const hiddenReadOnlies = clone.querySelectorAll('.perf-readonly');
+        hiddenReadOnlies.forEach(el => el.remove());
+
+        clone.style.webkitFontSmoothing = "subpixel-antialiased";
+        clone.style.mozOsxFontSmoothing = "auto";
+        
+        const allTextElements = clone.querySelectorAll('td, th, span, strong');
+        allTextElements.forEach(el => {
+            if (!el.classList.contains('sales-badge')) el.style.color = '#111827'; 
+            el.style.fontWeight = '700'; 
+            el.style.letterSpacing = '0.3px';
+        });
+
+        clone.style.position = 'fixed';
+        clone.style.top = '0';
+        clone.style.left = '0';
+        clone.style.width = wrapperId === 'performanceCaptureWrapper' ? '950px' : (wrapperId === 'officerShopsCaptureWrapper' ? '1250px' : '1100px'); 
+        clone.style.height = 'auto';
+        clone.style.zIndex = '-9999';
+        clone.style.transform = 'none';
+        
+        const nestedContainers = clone.querySelectorAll('#shopsDisplay, #performanceTableContainer, #officerShopsTableContainer');
+        nestedContainers.forEach(container => {
+            container.style.overflowX = 'visible';
+            container.style.border = 'none';
+            container.style.marginTop = '0';
+        });
+
+        document.body.appendChild(clone);
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('l', 'mm', 'a4'); // Landscape A4
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 10;
+        const printableWidth = pageWidth - (margin * 2);
+        const printableHeight = pageHeight - (margin * 2);
+
+        const domWidth = clone.offsetWidth;
+        const maxDomHeightPerPage = printableHeight * (domWidth / printableWidth);
+
+        const rows = Array.from(clone.querySelectorAll('tr'));
+        const cloneTop = clone.getBoundingClientRect().top;
+        const rowData = rows.map(row => {
+            const rect = row.getBoundingClientRect();
+            return {
+                top: rect.top - cloneTop,
+                bottom: rect.bottom - cloneTop,
+                height: rect.height
+            };
+        });
+
+        let pageSlices = [];
+        let pageStart = 0;
+        let i = 0;
+        while (i < rowData.length) {
+            let currentBottom = rowData[i].bottom;
+            if ((currentBottom - pageStart) > maxDomHeightPerPage && i > 0 && rowData[i - 1].bottom > pageStart) {
+                pageSlices.push({ start: pageStart, end: rowData[i - 1].bottom });
+                pageStart = rowData[i - 1].bottom;
+            } else {
+                i++;
+            }
+        }
+        pageSlices.push({ start: pageStart, end: clone.offsetHeight });
+
+        html2canvas(clone, {
+            backgroundColor: "#ffffff",
+            scale: 2, 
+            logging: false,
+            useCORS: true,
+            windowWidth: wrapperId === 'officerShopsCaptureWrapper' ? 1300 : (wrapperId === 'performanceCaptureWrapper' ? 1000 : 1150)
+        }).then(canvas => {
+            const canvasScale = canvas.height / clone.offsetHeight;
+
+            pageSlices.forEach((slice, pageNum) => {
+                const sliceDomHeight = slice.end - slice.start;
+                if (sliceDomHeight <= 0) return;
+
+                const canvasStartY = Math.floor(slice.start * canvasScale);
+                const canvasSliceHeight = Math.min(Math.ceil(sliceDomHeight * canvasScale), canvas.height - canvasStartY);
+
+                if (canvasSliceHeight <= 0) return;
+
+                const sliceCanvas = document.createElement('canvas');
+                sliceCanvas.width = canvas.width;
+                sliceCanvas.height = canvasSliceHeight;
+                const ctx = sliceCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+                
+                ctx.drawImage(canvas, 0, canvasStartY, canvas.width, canvasSliceHeight, 0, 0, canvas.width, canvasSliceHeight);
+
+                const sliceData = sliceCanvas.toDataURL('image/png');
+                const imgWidth = printableWidth;
+                const sliceDisplayHeight = (canvasSliceHeight * imgWidth) / sliceCanvas.width;
+
+                if (pageNum > 0) {
+                    doc.addPage();
+                }
+                doc.addImage(sliceData, 'PNG', margin, margin, imgWidth, sliceDisplayHeight);
+            });
+
+            doc.save(fileNamePrefix + '_' + new Date().toISOString().slice(0,10) + '.pdf');
+        }).catch(err => {
+            alert('PDF তৈরিতে কারিগরি সমস্যা হয়েছে!');
+            console.error(err);
+        }).finally(() => {
+            document.body.removeChild(clone);
+            if(wrapperId === 'performanceCaptureWrapper') renderPerformance();
+        });
+    };
+
+    window.updateUIState = function(state) {
+        document.body.classList.remove('state-initial', 'state-officer-selected', 'state-route-selected', 'state-performance-selected', 'state-officer-shops-selected');
+        if (state === "initial") {
+            document.body.classList.add('state-initial');
+            selectedOfficer = null;
+            selectedRoute = null;
+        } else if (state === "officer-selected") {
+            document.body.classList.add('state-officer-selected');
+            selectedRoute = null;
+        } else if (state === "route-selected") {
+            document.body.classList.add('state-route-selected');
+        } else if (state === "performance-selected") {
+            document.body.classList.add('state-performance-selected');
+        } else if (state === "officer-shops-selected") {
+            document.body.classList.add('state-officer-shops-selected');
+        }
+    }
+
+    function getRouteDetails(officer, route) {
+        const routeData = dashboardData[officer]?.[route];
+        if (!routeData) return { mapText: "", shops: [] };
+        if (Array.isArray(routeData)) return { mapText: "", shops: routeData };
+        return { mapText: routeData.mapText || "", shops: routeData.shops || [] };
+    }
+
+    toggleOfficersBtn.addEventListener('click', () => {
+        officersList.classList.toggle('hidden');
+        toggleOfficersBtn.innerText = officersList.classList.contains('hidden') ? "অফিসার তালিকা দেখান" : "অফিসার তালিকা লুকান";
+    });
+
+    togglePerformanceBtn.addEventListener('click', () => { window.updateUIState("performance-selected"); renderPerformance(); });
+    toggleOfficerShopsBtn.addEventListener('click', () => { window.updateUIState("officer-shops-selected"); populateOfficerFilterDropdown(); renderOfficerShopsTable(); });
+    window.closeSidebar = function() { window.updateUIState("officer-selected"); window.cancelShopEdit(); renderRoutes(); };
+    window.backToOfficersList = function() { window.updateUIState("initial"); renderOfficers(); };
+
+    window.toggleShopFormCard = function() {
+        if (shopFormCard.style.display === 'none' || shopFormCard.style.display === '') {
+            window.resetShopForm(); 
+            shopFormCard.style.display = 'block';
+            shopFormCard.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            window.cancelShopEdit(); 
+        }
+    };
+
+    toggleFormBtn.addEventListener('click', () => {
+        if (formSection.style.display === 'none' || formSection.style.display === '') {
+            formSection.style.display = 'block';
+            editingType = "shop";
+            if (selectedOfficer) {
+                document.getElementById('officerSelect').value = selectedOfficer;
+                populateRoutesForOfficer(selectedOfficer);
+                if (selectedRoute) {
+                    document.getElementById('routeSelect').value = selectedRoute;
+                    const details = getRouteDetails(selectedOfficer, selectedRoute);
+                    document.getElementById('routeMapInput').value = details.mapText;
+                }
+            }
+            formSection.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            window.cancelEdit();
+        }
+    });
+
+    document.getElementById('globalActionToggle').addEventListener('change', function() {
+        document.body.classList.toggle('all-actions-hidden', this.checked);
+    });
+
+    function pushToFirebase(successMsg) {
+        set(ref(db, 'salesDashboardData'), dashboardData)
+        .then(() => { if(successMsg) alert(successMsg); })
+        .catch((err) => { alert('ডাটাবেজ সিঙ্ক ব্যর্থ হয়েছে!'); console.error(err); });
+    }
+
+    const dbRef = ref(db, 'salesDashboardData');
+    onValue(dbRef, (snapshot) => {
+        dashboardData = snapshot.val() || {};
+        renderOfficers(); renderRoutes(); renderShops(); renderRouteMap(); updateOfficerDropdown(); 
+        if (document.body.classList.contains('state-performance-selected')) renderPerformance();
+        if (document.body.classList.contains('state-officer-shops-selected')) { populateOfficerFilterDropdown(); renderOfficerShopsTable(); }
+    });
+
+    function updateOfficerDropdown() {
+        const officerSelect = document.getElementById('officerSelect');
+        const prevValue = officerSelect.value;
+        officerSelect.innerHTML = '<option value="">-- বিদ্যমান অফিসার সিলেক্ট করুন --</option>';
+        Object.keys(dashboardData).forEach(name => {
+            if(!name.startsWith('_')) officerSelect.innerHTML += `<option value="${name}">${name}</option>`;
+        });
+        if (dashboardData[prevValue]) officerSelect.value = prevValue;
+    }
+
+    function populateOfficerFilterDropdown() {
+        const filterSelect = document.getElementById('officerFilterSelect');
+        const currentVal = filterSelect.value || "ALL";
+        filterSelect.innerHTML = '<option value="ALL">-- সকল অফিসারের দোকান একসাথে দেখুন --</option>';
+        const officers = Object.keys(dashboardData).filter(k => !k.startsWith('_'));
+        officers.forEach(name => { filterSelect.innerHTML += `<option value="${name}">${name}</option>`; });
+        if (officers.includes(currentVal) || currentVal === "ALL") filterSelect.value = currentVal;
+    }
+
+    document.getElementById('officerFilterSelect').addEventListener('change', renderOfficerShopsTable);
+
+    function populateRoutesForOfficer(officerName) {
+        const routeSelect = document.getElementById('routeSelect');
+        routeSelect.innerHTML = '<option value="">-- রুট সিলেক্ট করুন --</option>';
+        if (officerName && dashboardData[officerName]) {
+            Object.keys(dashboardData[officerName]).forEach(route => {
+                if(route !== "_placeholder") routeSelect.innerHTML += `<option value="${route}">${route}</option>`;
+            });
+        }
+    }
+
+    document.getElementById('officerSelect').addEventListener('change', function() { populateRoutesForOfficer(this.value); });
+
+    function renderRouteMap() {
+        const container = document.getElementById('shopRouteMapContainer');
+        const pathDiv = document.getElementById('shopRouteMapPath');
+        if (!selectedOfficer || !selectedRoute || !dashboardData[selectedOfficer][selectedRoute]) {
+            container.style.display = 'none'; return;
+        }
+        container.style.display = 'block';
+        const details = getRouteDetails(selectedOfficer, selectedRoute);
+        if (!details.mapText || details.mapText.trim() === "") {
+            pathDiv.innerHTML = '<span style="color: #fee2e2; font-style: italic; font-size:13px;">কোনো কাস্টম রুট ম্যাপ সেট করা নেই।</span>';
+        } else {
+            pathDiv.innerText = details.mapText;
+        }
+    }
+
+    window.editRouteMapDirectly = function() {
+        if (!selectedOfficer || !selectedRoute) return;
+        window.updateUIState("officer-selected"); 
+        window.editRouteName(selectedRoute); 
+    };
+
+    function renderOfficers() {
+        const listDiv = document.getElementById('officersList');
+        listDiv.innerHTML = '';
+        const officers = Object.keys(dashboardData).filter(k => !k.startsWith('_'));
+        if(officers.length === 0) { listDiv.innerHTML = '<p class="empty-message">কোনো অফিসার নেই।</p>'; return; }
+        
+        officers.forEach(name => {
+            const routes = Object.keys(dashboardData[name]).filter(r => r !== "_placeholder");
+            let routeCount = routes.length;
+            let totalOfficerSales = 0;
+            routes.forEach(r => {
+                getRouteDetails(name, r).shops.forEach(s => {
+                    if (s.name !== "_placeholder") totalOfficerSales += Number(s.sales || 0);
+                });
+            });
+
+            const item = document.createElement('div');
+            item.className = `list-item ${selectedOfficer === name ? 'active' : ''}`;
+            item.innerHTML = `
+                <div class="item-text-group" onclick="window.selectOfficer('${name}')">
+                    <span>${name}</span>
+                    <span class="counter-badge">${routeCount} রুট</span>
+                    <span class="sales-badge" style="font-size: 11px; padding: 3px 8px; background: #e0e7ff; color: #3730a3; border-color: #c7d2fe;">৳ ${totalOfficerSales.toLocaleString('bn-BD')}</span>
+                </div>
+                <div class="item-actions">
+                    <button class="text-action-btn btn-edt" onclick="event.stopPropagation(); window.editOfficerName('${name}')">এডিট</button>
+                    <button class="text-action-btn btn-del" onclick="event.stopPropagation(); window.deleteOfficer('${name}')">ডিলিট</button>
+                </div>
+            `;
+            listDiv.appendChild(item);
+        });
+    }
+
+    window.selectOfficer = function(name) {
+        if(editingShopIndex !== null) { alert('চলমান এডিট মোড সম্পন্ন বা বাতিল করুন!'); return;}
+        window.updateUIState("officer-selected"); selectedOfficer = name;
+        renderOfficers(); renderRoutes(); renderShops(); renderRouteMap();
+    };
+
+    function renderRoutes() {
+        const listDiv = document.getElementById('routesList');
+        listDiv.innerHTML = '';
+        if (!selectedOfficer || !dashboardData[selectedOfficer]) {
+            listDiv.innerHTML = '<p class="empty-message">প্রথমে একজন অফিসার সিলেক্ট করুন</p>'; return;
+        }
+        const routes = Object.keys(dashboardData[selectedOfficer]).filter(r => r !== "_placeholder");
+        if (routes.length === 0) { listDiv.innerHTML = '<p class="empty-message">কোনো রুট নেই।</p>'; return; }
+
+        let totalOfficerAllRouteSales = 0;
+        routes.forEach(routeName => {
+            const details = getRouteDetails(selectedOfficer, routeName);
+            const validShops = details.shops.filter(s => s.name !== "_placeholder");
+            const shopCount = validShops.length;
+            const routeTotalSales = validShops.reduce((sum, s) => sum + Number(s.sales || 0), 0);
+            totalOfficerAllRouteSales += routeTotalSales;
+
+            const item = document.createElement('div');
+            item.className = `list-item ${selectedRoute === routeName ? 'active' : ''}`;
+            item.innerHTML = `
+                <div class="item-text-group" onclick="window.selectRoute('${routeName}')">
+                    <span>${routeName}</span>
+                    <span class="counter-badge">${shopCount} দোকান</span>
+                    <span class="sales-badge" style="font-size: 11px; padding: 3px 8px;">৳ ${routeTotalSales.toLocaleString('bn-BD')}</span>
+                </div>
+                <div class="item-actions">
+                    <button class="text-action-btn btn-edt" onclick="event.stopPropagation(); window.editRouteName('${routeName}')">এডিট</button>
+                    <button class="text-action-btn btn-del" onclick="event.stopPropagation(); window.deleteRoute('${routeName}')">ডিলিট</button>
+                </div>
+            `;
+            listDiv.appendChild(item);
+        });
+
+        const summaryCard = document.createElement('div');
+        summaryCard.style.cssText = "background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #f59e0b; padding: 12px 18px; border-radius: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);";
+        summaryCard.innerHTML = `<span style="font-weight: 700; color: #92400e; font-size: 14px;"><strong>${selectedOfficer}</strong> - এর সকল রুট মিলে সর্বমোট গড় সেলস:</span><span class="sales-badge" style="background: #d97706; color: white; font-size: 14px; border: none;">৳ ${totalOfficerAllRouteSales.toLocaleString('bn-BD')}</span>`;
+        listDiv.insertBefore(summaryCard, listDiv.firstChild);
+    }
+
+    window.selectRoute = function(routeName) {
+        if(editingShopIndex !== null) { alert('চলমান এডিট মোড সম্পন্ন বা বাতিল করুন!'); return;}
+        selectedRoute = routeName; window.updateUIState("route-selected");
+        renderRoutes(); renderShops(); renderRouteMap(); window.cancelShopEdit(); 
+    };
+
+    function renderShops() {
+        const displayDiv = document.getElementById('shopsDisplay');
+        const toggleBox = document.getElementById('shopColumnToggleBox');
+        displayDiv.innerHTML = '';
+
+        if (!selectedOfficer || !selectedRoute || !dashboardData[selectedOfficer][selectedRoute]) {
+            displayDiv.innerHTML = '<p class="empty-message">প্রথমে একটি রুট সিলেক্ট করুন</p>'; toggleBox.style.display = 'none'; return;
+        }
+
+        toggleBox.style.display = 'flex';
+        const details = getRouteDetails(selectedOfficer, selectedRoute);
+        const shops = details.shops.filter(s => s.name !== "_placeholder");
+        
+        if (shops.length === 0) {
+            displayDiv.innerHTML = '<p class="empty-message" style="margin-bottom: 20px;">এই রুটে কোনো দোকান নেই।</p>'; return;
+        }
+
+        let routeTotalSales = 0;
+        let routeTotalTarget = 0;
+        let hiddenClasses = getHiddenColClasses('shopsTableContainer');
+
+        let tableHtml = `<div id="shopsTableContainer" class="${hiddenClasses}"><table class="shop-table">
+        <thead>
+            <tr>
+                <th class="col-shop-name">দোকানের নাম</th>
+                <th class="col-shop-address">ঠিকানা</th>
+                <th class="col-shop-mobile">মোবাইল নম্বর</th>
+                <th class="col-shop-sales">গড় সেলস (৳)</th>
+                <th class="col-shop-target">নেক্সট টার্গেট (৳)</th>
+                <th class="col-shop-action action-col">অ্যাকশন</th>
+            </tr>
+        </thead>
+        <tbody>`;
+        
+        details.shops.forEach((shop, originalIndex) => {
+            if (shop.name === "_placeholder") return;
+            const currentSales = Number(shop.sales || 0);
+            const currentTarget = Number(shop.nextTarget || 0);
+            routeTotalSales += currentSales;
+            routeTotalTarget += currentTarget;
+
+            tableHtml += `<tr>
+                <td class="col-shop-name"><strong>${shop.name}</strong></td>
+                <td class="col-shop-address">${shop.address || '-'}</td>
+                <td class="col-shop-mobile">${shop.mobile || '-'}</td>
+                <td class="col-shop-sales"><span class="sales-badge">৳ ${currentSales.toLocaleString('bn-BD')}</span></td>
+                <td class="col-shop-target"><span class="sales-badge" style="background-color: #fffbeb; color: #b45309; border-color: #fde68a;">৳ ${currentTarget.toLocaleString('bn-BD')}</span></td>
+                <td class="col-shop-action action-col">
+                    <button class="action-edit-btn" onclick="window.triggerEdit(${originalIndex})">এডিট</button>
+                    <button class="action-delete-btn" onclick="window.deleteShop(${originalIndex})">ডিলিট</button>
+                </td>
+            </tr>`;
+        });
+
+        tableHtml += `
+        <tr style="background-color: #e6fffa; font-weight: bold; border-top: 2px solid #0d9488;">
+            <td class="col-shop-name" style="color: #0f766e;"><strong>সর্বমোট:</strong></td>
+            <td class="col-shop-address"></td>
+            <td class="col-shop-mobile"></td>
+            <td class="col-shop-sales" style="padding: 12px; white-space: nowrap;">
+                <span class="sales-badge" style="background-color: #0d9488; color: white; font-size: 14px; border: none;">৳ ${routeTotalSales.toLocaleString('bn-BD')}</span>
+            </td>
+            <td class="col-shop-target" style="padding: 12px; white-space: nowrap;">
+                <span class="sales-badge" style="background-color: #d97706; color: white; font-size: 14px; border: none;">৳ ${routeTotalTarget.toLocaleString('bn-BD')}</span>
+            </td>
+            <td class="col-shop-action action-col"></td>
+        </tr>`;
+
+        tableHtml += `</tbody></table></div>`;
+        displayDiv.innerHTML = tableHtml;
+    }
+
+    function renderOfficerShopsTable() {
+        const container = document.getElementById('officerShopsTableContainer');
+        container.innerHTML = '';
+        const selectedFilter = document.getElementById('officerFilterSelect').value || "ALL";
+        let officersToRender = Object.keys(dashboardData).filter(k => !k.startsWith('_'));
+        if (selectedFilter !== "ALL") officersToRender = officersToRender.filter(o => o === selectedFilter);
+
+        if (officersToRender.length === 0) {
+            container.innerHTML = '<p class="empty-message">কোনো দোকান বা অফিসার তথ্য পাওয়া যায়নি।</p>'; return;
+        }
+
+        let hiddenClasses = getHiddenColClasses('officerShopsTableContainer');
+        let masterTableHtml = `<div id="officerShopsTableContainer" class="${hiddenClasses}"><table class="shop-table">
+            <thead>
+                <tr>
+                    <th class="col-m-sl" style="background-color:#e0f2fe; color:#0369a1;">ক্রমিক</th>
+                    <th class="col-m-officer" style="background-color:#e0f2fe; color:#0369a1;">ফিল্ড অফিসার</th>
+                    <th class="col-m-route" style="background-color:#e0f2fe; color:#0369a1;">রুটের নাম</th>
+                    <th class="col-m-shop" style="background-color:#e0f2fe; color:#0369a1;">দোকানের নাম</th>
+                    <th class="col-m-address" style="background-color:#e0f2fe; color:#0369a1;">ঠিকানা</th>
+                    <th class="col-m-mobile" style="background-color:#e0f2fe; color:#0369a1;">মোবাইল নম্বর</th>
+                    <th class="col-m-sales" style="background-color:#0284c7; color:#ffffff; font-weight:700;">গড় সেলস (৳)</th>
+                    <th class="col-m-target" style="background-color:#d97706; color:#ffffff; font-weight:700;">নেক্সট টার্গেট (৳)</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+        let globalSerial = 1; let grandTotalShops = 0; let grandTotalSales = 0; let grandTotalTarget = 0;
+
+        officersToRender.forEach(officerName => {
+            const routes = Object.keys(dashboardData[officerName]).filter(r => r !== "_placeholder");
+            routes.forEach(routeName => {
+                getRouteDetails(officerName, routeName).shops.forEach(shop => {
+                    if(shop.name === "_placeholder") return;
+                    const shopSales = Number(shop.sales || 0);
+                    const shopTarget = Number(shop.nextTarget || 0);
+                    grandTotalShops++; 
+                    grandTotalSales += shopSales;
+                    grandTotalTarget += shopTarget;
+
+                    masterTableHtml += `<tr>
+                        <td class="col-m-sl"><strong>${globalSerial++}</strong></td>
+                        <td class="col-m-officer"><span style="color:#0284c7; font-weight:700;">${officerName}</span></td>
+                        <td class="col-m-route"><span style="color:#b45309; font-weight:600;">${routeName}</span></td>
+                        <td class="col-m-shop"><strong>${shop.name}</strong></td>
+                        <td class="col-m-address">${shop.address || '-'}</td>
+                        <td class="col-m-mobile">${shop.mobile || '-'}</td>
+                        <td class="col-m-sales"><span class="sales-badge" style="background:#0284c7; color:#ffffff; border-color:#0284c7; font-size:13px; font-weight:700;">৳ ${shopSales.toLocaleString('bn-BD')}</span></td>
+                        <td class="col-m-target"><span class="sales-badge" style="background:#fffbeb; color:#b45309; border-color:#fde68a; font-size:13px; font-weight:700;">৳ ${shopTarget.toLocaleString('bn-BD')}</span></td>
+                    </tr>`;
+                });
+            });
+        });
+
+        if (grandTotalShops === 0) { container.innerHTML = '<p class="empty-message">নির্বাচনকৃত ফিল্টারে কোনো দোকানের তথ্য নেই।</p>'; return; }
+
+        masterTableHtml += `
+        <tr style="background-color: #f0f9ff; font-weight: bold; border-top: 2px solid #0284c7;">
+            <td class="col-m-sl" style="color: #0369a1;"><strong>সর্বমোট:</strong></td>
+            <td class="col-m-officer"></td>
+            <td class="col-m-route"></td>
+            <td class="col-m-shop"></td>
+            <td class="col-m-address"></td>
+            <td class="col-m-mobile" style="color: #0369a1; font-size: 13px;">দোকান সংখ্যা: ${grandTotalShops.toLocaleString('bn-BD')} টি</td>
+            <td class="col-m-sales" style="padding: 12px; white-space: nowrap;">
+                <span class="sales-badge" style="background-color: #0284c7; color: white; font-size: 14px; border: none;">৳ ${grandTotalSales.toLocaleString('bn-BD')}</span>
+            </td>
+            <td class="col-m-target" style="padding: 12px; white-space: nowrap;">
+                <span class="sales-badge" style="background-color: #d97706; color: white; font-size: 14px; border: none;">৳ ${grandTotalTarget.toLocaleString('bn-BD')}</span>
+            </td>
+        </tr>`;
+
+        masterTableHtml += `</tbody></table></div>`;
+        container.innerHTML = masterTableHtml;
+    }
+
+    function renderPerformance() {
+        const container = document.getElementById('performanceTableContainer');
+        container.innerHTML = '';
+        const officers = Object.keys(dashboardData).filter(k => !k.startsWith('_'));
+        if (officers.length === 0) { container.innerHTML = '<p class="empty-message">কোনো অফিসার ডেটা এন্ট্রি করা নেই।</p>'; return; }
+
+        if (!dashboardData._performanceConfig) dashboardData._performanceConfig = { customColumns: [] };
+        if (!dashboardData._performanceConfig.standardHeaders) { dashboardData._performanceConfig.standardHeaders = { fan: 'ফ্যান টার্গেট', regular: 'রেগুলার টার্গেট', combined: 'উভয় টার্গেট' }; }
+        if (!dashboardData._performanceData) dashboardData._performanceData = {};
+
+        const customCols = dashboardData._performanceConfig.customColumns || [];
+        const stHeaders = dashboardData._performanceConfig.standardHeaders;
+        
+        let html = `<table class="shop-table" style="width:100%;">
+            <thead>
+                <tr>
+                    <th style="background-color:#f5f3ff; color:#4f46e5;">অফিসারের নাম</th>
+                    <th style="background-color:#f5f3ff; color:#4f46e5;"><div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><span>${stHeaders.fan}</span><button class="text-action-btn perf-action-btn" onclick="window.renamePerfColumn('fan', true)" style="padding:2px 5px; font-size:10px;">নাম বদল</button></div></th>
+                    <th style="background-color:#f5f3ff; color:#4f46e5;"><div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><span>${stHeaders.regular}</span><button class="text-action-btn perf-action-btn" onclick="window.renamePerfColumn('regular', true)" style="padding:2px 5px; font-size:10px;">নাম বদল</button></div></th>
+                    <th style="background-color:#f5f3ff; color:#4f46e5;"><div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><span>${stHeaders.combined}</span><button class="text-action-btn perf-action-btn" onclick="window.renamePerfColumn('combined', true)" style="padding:2px 5px; font-size:10px;">নাম বদল</button></div></th>`;
+        
+        customCols.forEach((col, cIdx) => {
+            html += `<th style="background-color:#f5f3ff; color:#4f46e5;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><span>${col}</span>
+                    <div style="display:flex; gap:4px;">
+                        <button class="text-action-btn perf-action-btn" onclick="window.renamePerfColumn(${cIdx}, false)" style="padding:2px 5px; font-size:10px; color:#2563eb;">নাম বদল</button>
+                        <button class="text-action-btn btn-del perf-action-btn" onclick="window.deletePerfColumn(${cIdx})" style="padding:2px 5px; font-size:10px;">বাদ দিন</button>
+                    </div>
+                </div>
+            </th>`;
+        });
+        
+        html += `</tr></thead><tbody>`;
+
+        officers.forEach(name => {
+            const pData = dashboardData._performanceData[name] || { fan: '', regular: '', combined: '' };
+            html += `<tr>
+                <td><strong>${name}</strong></td>
+                <td><input type="text" class="perf-editable" data-officer="${name}" data-field="fan" value="${pData.fan || ''}" style="width:100%; padding:6px 10px; border:1px solid #ddd; border-radius:6px; outline:none;"><span class="perf-readonly">${pData.fan || '-'}</span></td>
+                <td><input type="text" class="perf-editable" data-officer="${name}" data-field="regular" value="${pData.regular || ''}" style="width:100%; padding:6px 10px; border:1px solid #ddd; border-radius:6px; outline:none;"><span class="perf-readonly">${pData.regular || '-'}</span></td>
+                <td><input type="text" class="perf-editable" data-officer="${name}" data-field="combined" value="${pData.combined || ''}" style="width:100%; padding:6px 10px; border:1px solid #ddd; border-radius:6px; outline:none;"><span class="perf-readonly">${pData.combined || '-'}</span></td>`;
+            customCols.forEach(col => {
+                const val = pData[col] || '';
+                html += `<td><input type="text" class="perf-editable" data-officer="${name}" data-field="${col}" value="${val}" style="width:100%; padding:6px 10px; border:1px solid #ddd; border-radius:6px; outline:none;"><span class="perf-readonly">${val || '-'}</span></td>`;
+            });
+            html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+    }
+
+    window.renamePerfColumn = function(columnKeyOrIndex, isStandard) {
+        saveCurrentPerfInputsInMemory();
+        if (isStandard) {
+            const currentName = dashboardData._performanceConfig.standardHeaders[columnKeyOrIndex];
+            const newName = prompt("কলামের নতুন নাম লিখুন:", currentName);
+            if (!newName || newName.trim() === "") return;
+            dashboardData._performanceConfig.standardHeaders[columnKeyOrIndex] = newName.trim();
+        } else {
+            const oldName = dashboardData._performanceConfig.customColumns[columnKeyOrIndex];
+            const newName = prompt("কলামের নতুন নাম লিখুন:", oldName);
+            if (!newName || newName.trim() === "" || newName.trim() === oldName) return;
+            const trimmedNewName = newName.trim();
+            if (dashboardData._performanceConfig.customColumns.includes(trimmedNewName)) { alert("এই নামের একটি কলাম ইতিমধ্যে টেবিলে বিদ্যমান রয়েছে!"); return; }
+            dashboardData._performanceConfig.customColumns[columnKeyOrIndex] = trimmedNewName;
+            Object.keys(dashboardData._performanceData).forEach(officer => {
+                if (dashboardData._performanceData[officer] && dashboardData._performanceData[officer][oldName] !== undefined) {
+                    dashboardData._performanceData[officer][trimmedNewName] = dashboardData._performanceData[officer][oldName];
+                    delete dashboardData._performanceData[officer][oldName];
+                }
+            });
+        }
+        renderPerformance();
+    };
+
+    function saveCurrentPerfInputsInMemory() {
+        if (!dashboardData._performanceData) dashboardData._performanceData = {};
+        document.querySelectorAll('.perf-editable').forEach(input => {
+            const officer = input.getAttribute('data-officer');
+            const field = input.getAttribute('data-field');
+            if (!dashboardData._performanceData[officer]) dashboardData._performanceData[officer] = {};
+            dashboardData._performanceData[officer][field] = input.value.trim();
+        });
+    }
+
+    document.getElementById('addPerfColumnBtn').addEventListener('click', () => {
+        const input = document.getElementById('newPerfColumnInput');
+        const colName = input.value.trim();
+        if(!colName) { alert('দয়া করে কলামের নাম লিখুন!'); return; }
+        if(!dashboardData._performanceConfig) dashboardData._performanceConfig = { customColumns: [] };
+        if(!dashboardData._performanceConfig.customColumns) dashboardData._performanceConfig.customColumns = [];
+        if(dashboardData._performanceConfig.customColumns.includes(colName)) { alert('এই নামের কলামটি ইতিমধ্যে যুক্ত রয়েছে!'); return; }
+        saveCurrentPerfInputsInMemory(); dashboardData._performanceConfig.customColumns.push(colName);
+        input.value = ''; renderPerformance();
+    });
+
+    window.deletePerfColumn = function(index) {
+        if(confirm("আপনি কি নিশ্চিতভাবে এই কলামটি বাদ দিতে চান?")) {
+            saveCurrentPerfInputsInMemory();
+            const colName = dashboardData._performanceConfig.customColumns[index];
+            dashboardData._performanceConfig.customColumns.splice(index, 1);
+            Object.keys(dashboardData._performanceData).forEach(officer => {
+                if(dashboardData._performanceData[officer][colName]) delete dashboardData._performanceData[officer][colName];
+            });
+            renderPerformance();
+        }
+    };
+
+    document.getElementById('savePerfDataBtn').addEventListener('click', () => {
+        saveCurrentPerfInputsInMemory();
+        pushToFirebase("পারফরম্যান্স, টার্গেট কলাম ও সংশোধিত শিরোনাম সফলভাবে ডেটাবেজে সংরক্ষণ করা হয়েছে!");
+    });
+
+    window.editOfficerName = function(oldName) {
+        editingType = "officer"; editingOfficer = oldName;
+        formSection.style.display = 'block'; formSection.classList.add('edit-mode-active');
+        document.getElementById('salesForm').reset();
+        document.getElementById('newOfficerName').value = oldName;
+        document.getElementById('officerSelect').disabled = true; document.getElementById('routeSelect').disabled = true; document.getElementById('newRouteName').disabled = true;
+        document.getElementById('routeMapFormGroup').style.display = 'none';
+        document.getElementById('formTitle').innerText = `অফিসার "${oldName}" এর নাম সংশোধন মোড`;
+        document.getElementById('submitBtn').innerText = "অফিসারের নাম আপডেট করুন"; document.getElementById('submitBtn').classList.add('update-style');
+        formSection.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.deleteOfficer = function(name) {
+        if (confirm(`আপনি কি নিশ্চিতভাবে অফিসার "${name}" এবং তার সকল রুট ও দোকান ডিলিট করতে চান?`)) {
+            delete dashboardData[name];
+            if (dashboardData._performanceData && dashboardData._performanceData[name]) delete dashboardData._performanceData[name];
+            if (selectedOfficer === name) window.updateUIState("initial");
+            pushToFirebase("অফিসার সফলভাবে রিমুভ করা হয়েছে!");
+        }
+    };
+
+    window.editRouteName = function(oldRouteName) {
+        editingType = "route"; editingOfficer = selectedOfficer; editingRoute = oldRouteName;
+        formSection.style.display = 'block'; formSection.classList.add('edit-mode-active');
+        document.getElementById('salesForm').reset();
+        document.getElementById('officerSelect').value = selectedOfficer; populateRoutesForOfficer(selectedOfficer);
+        document.getElementById('routeSelect').value = oldRouteName; document.getElementById('newRouteName').value = oldRouteName;
+        document.getElementById('officerSelect').disabled = true; document.getElementById('newOfficerName').disabled = true; document.getElementById('routeSelect').disabled = true;
+        document.getElementById('routeMapFormGroup').style.display = 'grid';
+        document.getElementById('routeMapInput').value = getRouteDetails(selectedOfficer, oldRouteName).mapText || "";
+        document.getElementById('formTitle').innerText = `রুট "${oldRouteName}" এবং রুট ম্যাপ সংশোধন মোড`;
+        document.getElementById('submitBtn').innerText = "রুটের তথ্য আপডেট করুন"; document.getElementById('submitBtn').classList.add('update-style');
+        formSection.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.deleteRoute = function(routeName) {
+        if (confirm(`আপনি কি নিশ্চিতভাবে রুট "${routeName}" ডিলিট করতে চান?`)) {
+            delete dashboardData[selectedOfficer][routeName];
+            if (Object.keys(dashboardData[selectedOfficer]).length === 0) dashboardData[selectedOfficer] = { "_placeholder": true };
+            if (selectedRoute === routeName) window.updateUIState("officer-selected");
+            pushToFirebase("রুট সফলভাবে ডিলিট করা হয়েছে!");
+        }
+    };
+
+    window.deleteShop = function(index) {
+        const details = getRouteDetails(selectedOfficer, selectedRoute);
+        if (confirm("আপনি কি নিশ্চিতভাবে দোকানটি ডিলিট করতে চান?")) {
+            details.shops.splice(index, 1);
+            if (details.shops.length === 0) details.shops = [{ name: "_placeholder" }];
+            dashboardData[selectedOfficer][selectedRoute] = { mapText: details.mapText, shops: details.shops };
+            pushToFirebase("দোকানটি সফলভাবে ডিলিট করা হয়েছে!");
+        }
+    };
+
+    window.triggerEdit = function(index) {
+        editingShopIndex = index;
+        const shop = getRouteDetails(selectedOfficer, selectedRoute).shops[index];
+        shopFormCard.style.display = 'block';
+        document.getElementById('shopFormTitle').innerText = "দোকানের তথ্য আপডেট মোড";
+        document.getElementById('submitShopBtn').innerText = "দোকানের তথ্য আপডেট করুন";
+        document.getElementById('shopName').value = shop.name || '';
+        document.getElementById('shopAddress').value = shop.address || '';
+        document.getElementById('shopMobile').value = shop.mobile || '';
+        document.getElementById('avgSales').value = shop.sales || '';
+        document.getElementById('nextTarget').value = shop.nextTarget || '';
+        shopFormCard.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.cancelEdit = function() {
+        editingShopIndex = null; editingOfficer = null; editingRoute = null; editingType = "shop";
+        document.getElementById('officerSelect').disabled = false; document.getElementById('newOfficerName').disabled = false;
+        document.getElementById('routeSelect').disabled = false; document.getElementById('newRouteName').disabled = false;
+        document.getElementById('routeMapFormGroup').style.display = 'grid';
+        document.getElementById('salesForm').reset();
+        document.getElementById('routeSelect').innerHTML = '<option value="">-- প্রথমে অফিসার সিলেক্ট করুন --</option>';
+        formSection.classList.remove('edit-mode-active');
+        document.getElementById('formTitle').innerText = "স্মার্ট ডেটা এন্ট্রি ফর্ম";
+        document.getElementById('submitBtn').innerText = "তথ্য সংরক্ষণ করুন"; document.getElementById('submitBtn').classList.remove('update-style');
+        formSection.style.display = 'none';
+    };
+
+    window.resetShopForm = function() {
+        editingShopIndex = null; document.getElementById('shopForm').reset();
+        document.getElementById('shopFormTitle').innerText = "নতুন দোকান যোগ করুন"; document.getElementById('submitShopBtn').innerText = "দোকান সংরক্ষণ করুন";
+    };
+
+    window.cancelShopEdit = function() { window.resetShopForm(); shopFormCard.style.display = 'none'; };
+    
+    document.getElementById('cancelEditBtn').addEventListener('click', window.cancelEdit);
+    document.getElementById('cancelShopBtn').addEventListener('click', window.cancelShopEdit);
+
+    document.getElementById('salesForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+
+        if (editingType === "officer") {
+            const newOfficerName = document.getElementById('newOfficerName').value.trim();
+            if (!newOfficerName || newOfficerName === editingOfficer) { alert("একটি নতুন নাম লিখুন!"); submitBtn.disabled = false; return; }
+            if (dashboardData[newOfficerName]) { alert("এই নামের অফিসার ইতিমধ্যে বিদ্যমান!"); submitBtn.disabled = false; return; }
+            dashboardData[newOfficerName] = dashboardData[editingOfficer];
+            delete dashboardData[editingOfficer];
+            if (dashboardData._performanceData && dashboardData._performanceData[editingOfficer]) {
+                dashboardData._performanceData[newOfficerName] = dashboardData._performanceData[editingOfficer]; delete dashboardData._performanceData[editingOfficer];
+            }
+            if (selectedOfficer === editingOfficer) selectedOfficer = newOfficerName;
+            set(ref(db, 'salesDashboardData'), dashboardData).then(() => { alert('অফিসারের নাম পরিবর্তিত হয়েছে!'); window.cancelEdit(); }).finally(() => { submitBtn.disabled = false; });
+            return;
+        }
+
+        if (editingType === "route") {
+            const newRouteName = document.getElementById('newRouteName').value.trim();
+            const routeMapInput = document.getElementById('routeMapInput').value.trim();
+            if (!newRouteName) { alert("রুটের নাম লিখুন!"); submitBtn.disabled = false; return; }
+            const details = getRouteDetails(editingOfficer, editingRoute);
+            if (editingRoute !== newRouteName && dashboardData[editingOfficer][newRouteName]) { alert("এই রুট ইতিমধ্যে বিদ্যমান!"); submitBtn.disabled = false; return; }
+            dashboardData[editingOfficer][newRouteName] = { mapText: routeMapInput, shops: details.shops };
+            if (editingRoute !== newRouteName) delete dashboardData[editingOfficer][editingRoute];
+            if (selectedRoute === editingRoute) selectedRoute = newRouteName;
+            set(ref(db, 'salesDashboardData'), dashboardData).then(() => { alert('রুটের তথ্য সফলভাবে আপডেট হয়েছে!'); window.cancelEdit(); if (selectedRoute) window.updateUIState("route-selected"); }).finally(() => { submitBtn.disabled = false; });
+            return;
+        }
+
+        const officerSelect = document.getElementById('officerSelect').value;
+        const newOfficerName = document.getElementById('newOfficerName').value.trim();
+        const routeSelect = document.getElementById('routeSelect').value;
+        const newRouteName = document.getElementById('newRouteName').value.trim();
+        const routeMapInput = document.getElementById('routeMapInput').value.trim();
+
+        let finalOfficer = officerSelect || newOfficerName;
+        if (!finalOfficer) { alert('ফিল্ড অফিসার নির্ধারণ করুন!'); submitBtn.disabled = false; return; }
+        let finalRoute = routeSelect || newRouteName;
+        if (!finalRoute) { alert('অবশ্যই একটি রুট নির্ধারণ করতে হবে!'); submitBtn.disabled = false; return; }
+
+        if (!dashboardData[finalOfficer]) dashboardData[finalOfficer] = { "_placeholder": true };
+        if (finalRoute) {
+            if(dashboardData[finalOfficer]["_placeholder"]) delete dashboardData[finalOfficer]["_placeholder"];
+            const details = getRouteDetails(finalOfficer, finalRoute);
+            dashboardData[finalOfficer][finalRoute] = { mapText: routeMapInput || details.mapText, shops: details.shops.length > 0 ? details.shops : [{ name: "_placeholder" }] };
+        }
+
+        set(ref(db, 'salesDashboardData'), dashboardData).then(() => { alert('রুট তথ্য সফলভাবে সংরক্ষণ করা হয়েছে!'); window.cancelEdit(); window.selectOfficer(finalOfficer); }).finally(() => { submitBtn.disabled = false; });
+    });
+
+    document.getElementById('shopForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const submitShopBtn = document.getElementById('submitShopBtn');
+        submitShopBtn.disabled = true;
+
+        const shopName = document.getElementById('shopName').value.trim();
+        const shopAddress = document.getElementById('shopAddress').value.trim();
+        const shopMobile = document.getElementById('shopMobile').value.trim();
+        const avgSales = document.getElementById('avgSales').value;
+        const nextTarget = document.getElementById('nextTarget').value;
+        const details = getRouteDetails(selectedOfficer, selectedRoute);
+
+        if (editingShopIndex !== null) {
+            details.shops[editingShopIndex] = { 
+                name: shopName, 
+                address: shopAddress, 
+                mobile: shopMobile, 
+                sales: avgSales ? parseFloat(avgSales) : 0,
+                nextTarget: nextTarget ? parseFloat(nextTarget) : 0
+            };
+        } else {
+            details.shops = details.shops.filter(s => s.name !== "_placeholder");
+            details.shops.push({ 
+                name: shopName, 
+                address: shopAddress, 
+                mobile: shopMobile, 
+                sales: avgSales ? parseFloat(avgSales) : 0,
+                nextTarget: nextTarget ? parseFloat(nextTarget) : 0
+            });
+        }
+
+        dashboardData[selectedOfficer][selectedRoute] = { mapText: details.mapText, shops: details.shops };
+
+        set(ref(db, 'salesDashboardData'), dashboardData)
+        .then(() => {
+            alert(editingShopIndex !== null ? 'দোকানের তথ্য সফলভাবে আপডেট হয়েছে!' : 'নতুন দোকান সফলভাবে যোগ করা হয়েছে!');
+            window.cancelShopEdit(); renderShops();
+        }).catch(err => {
+            alert('দোকানের তথ্য সংরক্ষণে সমস্যা হয়েছে!'); console.error(err);
+        }).finally(() => { submitShopBtn.disabled = false; });
+    });
+</script>
+</body>
+</html>
